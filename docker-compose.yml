@@ -1,0 +1,31 @@
+version: '3.8'
+services:
+  mongo:
+    image: mongo:latest
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: githubIntegrationDB
+    volumes:
+      - mongo_data:/data/db
+
+  node-server:
+    build: .
+    container_name: node-server
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: mongodb://mongo:27017/githubIntegrationDB
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET}
+      GITHUB_REDIRECT_URI: ${GITHUB_REDIRECT_URI}
+    depends_on:
+      - mongo
+    volumes:
+      - .:/usr/src/app
+    # Use npm start for production, nodemon for development
+    command: ["npm", "run", "dev"]
+
+volumes:
+  mongo_data:
